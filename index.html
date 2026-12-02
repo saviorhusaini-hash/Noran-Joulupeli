@@ -4,12 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nugget’s Christmas Game</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      font-family: system-ui, sans-serif;
+    }
+
+    button {
+      font: inherit;
+      padding: 12px 20px;
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Nugget’s Christmas Game</h1>
-    <p>Sinua odottaa kolme tehtävää. Ratkaise ne järjestyksessä ja katso, mitä lopussa paljastuu.</p>
-    <button type="button">Aloita peli</button>
+    <section id="aloitus">
+      <h1>Nugget’s Christmas Game</h1>
+      <p>Sinua odottaa kolme tehtävää. Ratkaise ne järjestyksessä ja katso, mitä lopussa paljastuu.</p>
+      <button id="aloita" type="button">Aloita peli</button>
+    </section>
+
+    <section id="ankkatehtava" hidden>
+      <h2 tabindex="-1">Etsi ankka</h2>
+      <p>Etsi joulukylästä pieni keltainen kumiankka. Voit zoomata kuvaa kahdella sormella.</p>
+      <img src="./Etsi%20ankka%20peli%202.png"
+           alt="Jouluinen kylä, johon kumiankka on piilotettu">
+    </section>
   </main>
+
+  <script>
+    const aloitus = document.querySelector('#aloitus');
+    const ankkatehtava = document.querySelector('#ankkatehtava');
+
+    document.querySelector('#aloita').addEventListener('click', () => {
+      aloitus.hidden = true;
+      ankkatehtava.hidden = false;
+      ankkatehtava.querySelector('h2').focus();
+    });
+  </script>
 </body>
 </html>
