@@ -9,12 +9,18 @@
       max-width: 720px;
       margin: 0 auto;
       padding: 24px 16px;
+      background: #10251e;
+      color: #fff7e6;
       font-family: system-ui, sans-serif;
     }
 
     button {
       font: inherit;
-      padding: 12px 20px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #ffdf91;
+      color: #201608;
       cursor: pointer;
     }
 
@@ -22,6 +28,67 @@
       display: block;
       width: 100%;
       height: auto;
+    }
+
+    #ruudukko {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 1px;
+      max-width: 520px;
+      margin: 18px auto;
+    }
+
+    .ruutu {
+      position: relative;
+      aspect-ratio: 1;
+    }
+
+    .ruutu span {
+      position: absolute;
+      top: 0;
+      left: 2px;
+      color: #173c2c;
+      font-size: 9px;
+      pointer-events: none;
+    }
+
+    .ruutu input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      padding: 4px 0 0;
+      border: 1px solid #6f9c82;
+      border-radius: 0;
+      background: #e4f0e5;
+      color: #14251b;
+      font: 700 16px system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .ruutu input.valittu {
+      background: #ffe4a0;
+    }
+
+    .ruutu input:focus {
+      outline: 2px solid #dc6e52;
+      outline-offset: -2px;
+    }
+
+    .vihjeet {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .vihjeet button {
+      display: block;
+      width: 100%;
+      margin-bottom: 4px;
+      padding: 7px 8px;
+      background: #203d31;
+      color: inherit;
+      text-align: left;
     }
   </style>
 </head>
@@ -39,6 +106,28 @@
       <img id="joulukuva" src="./Etsi%20ankka%20peli%202.png"
            alt="Jouluinen kylä, johon kumiankka on piilotettu">
       <p id="palaute" role="status"></p>
+      <button id="avaa-ristikko" type="button" hidden>Seuraava tehtävä</button>
+    </section>
+
+    <section id="ristikko" hidden>
+      <h2 tabindex="-1">Tehtävä 2 – Sanaristikko</h2>
+      <p>Valitse vihje ja kirjoita vastaus ruudukkoon.</p>
+      <p id="valittu-vihje" aria-live="polite"></p>
+      <div id="ruudukko"></div>
+
+      <div class="vihjeet">
+        <div>
+          <h3>Vaakaan</h3>
+          <div id="vaakaan"></div>
+        </div>
+        <div>
+          <h3>Pystyyn</h3>
+          <div id="pystyyn"></div>
+        </div>
+      </div>
+
+      <button id="tarkista" type="button">Tarkista ristikko</button>
+      <p id="ristikkopalaute" role="status"></p>
     </section>
   </main>
 
@@ -47,6 +136,8 @@
     const ankkatehtava = document.querySelector('#ankkatehtava');
     const kuva = document.querySelector('#joulukuva');
     const palaute = document.querySelector('#palaute');
+    const avaaRistikko = document.querySelector('#avaa-ristikko');
+    const ristikko = document.querySelector('#ristikko');
 
     document.querySelector('#aloita').addEventListener('click', () => {
       aloitus.hidden = true;
@@ -56,14 +147,128 @@
 
     kuva.addEventListener('click', (tapahtuma) => {
       const rajat = kuva.getBoundingClientRect();
-
-      // Napautuksen sijainti prosentteina kuvan vasemmasta ja yläreunasta.
       const x = 100 * (tapahtuma.clientX - rajat.left) / rajat.width;
       const y = 100 * (tapahtuma.clientY - rajat.top) / rajat.height;
 
       if (x >= 43.1 && x <= 46.7 && y >= 92.4 && y <= 94.8) {
         palaute.textContent = 'WOOOOWneeeSS AMAAZIINNG THIs NUGGET found the DUCK! ❤️❤️❤️';
-        palaute.scrollIntoView({ block: 'nearest' });
+        avaaRistikko.hidden = false;
+        avaaRistikko.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    avaaRistikko.addEventListener('click', () => {
+      ankkatehtava.hidden = true;
+      ristikko.hidden = false;
+      ristikko.querySelector('h2').focus();
+    });
+
+    // Jokaisella vihjeellä on numero, suunta, aloitusrivi ja aloitussarake.
+    const vihjeet = [
+      [3, 'vaakaan', 3, 5, 'PAATTI', 'Paikka jossa löysäillään'],
+      [5, 'vaakaan', 7, 6, 'KÄRPÄNEN', 'Lentää ja aiheuttaa vitutusta'],
+      [10, 'vaakaan', 11, 1, 'KISSA', 'Pisletin lempieläin'],
+      [11, 'vaakaan', 11, 7, 'PISLET', 'Savior on'],
+      [12, 'vaakaan', 14, 1, 'SIJOITTAMINEN', 'Nostaa pisletin verenpainetta'],
+      [13, 'vaakaan', 16, 4, 'KAKOLA', 'Paikka turussa, jossa löysäillään'],
+      [1, 'pystyyn', 1, 5, 'TEPSI', 'Syödään viikonloppuisin'],
+      [2, 'pystyyn', 2, 10, 'VIHREÄ', 'Molempien lempiväri'],
+      [4, 'pystyyn', 6, 7, 'LÄMPÖPEITTO', 'Tarvitaan talvisin'],
+      [6, 'pystyyn', 7, 11, 'NUGGET', 'Nora'],
+      [7, 'pystyyn', 9, 9, 'KESÄ', 'Lemppari vuodenaika'],
+      [8, 'pystyyn', 10, 2, 'LIPPIS', 'Pisletin päähine'],
+      [9, 'pystyyn', 10, 5, 'MADEIRA', 'Meidän 3. Treffit']
+    ];
+
+    const ruudukko = document.querySelector('#ruudukko');
+    const valittuVihje = document.querySelector('#valittu-vihje');
+    const ristikkopalaute = document.querySelector('#ristikkopalaute');
+    const ruudut = new Map();
+    let valittuSana = [];
+
+    function valitseSana(sana, vihje) {
+      valittuSana = sana;
+      valittuVihje.textContent = vihje;
+      for (const ruutu of ruudut.values()) {
+        ruutu.kentta.classList.toggle('valittu', sana.includes(ruutu));
+      }
+    }
+
+    for (const [numero, suunta, rivi, sarake, vastaus, teksti] of vihjeet) {
+      const vihjeteksti = `${numero}. ${teksti}`;
+      const sana = Array.from(vastaus, (kirjain, kohta) => {
+        const y = rivi + (suunta === 'pystyyn' ? kohta : 0);
+        const x = sarake + (suunta === 'vaakaan' ? kohta : 0);
+        const avain = `${y}:${x}`;
+
+        if (!ruudut.has(avain)) {
+          const kehys = document.createElement('div');
+          kehys.className = 'ruutu';
+          kehys.style.gridRow = y;
+          kehys.style.gridColumn = x;
+
+          const kentta = document.createElement('input');
+          kentta.type = 'text';
+          kentta.maxLength = 1;
+          kentta.autocomplete = 'off';
+          kentta.spellcheck = false;
+          kentta.setAttribute('aria-label', `Rivi ${y}, sarake ${x}`);
+          kehys.append(kentta);
+          ruudukko.append(kehys);
+
+          const ruutu = { kentta, kirjain, sanat: [] };
+          ruudut.set(avain, ruutu);
+
+          kentta.addEventListener('focus', () => {
+            if (!valittuSana.includes(ruutu)) {
+              const valinta = ruutu.sanat[0];
+              valitseSana(valinta.sana, valinta.vihjeteksti);
+            }
+            kentta.select();
+          });
+
+          kentta.addEventListener('input', () => {
+            kentta.value = kentta.value.toUpperCase().replace(/[^A-ZÅÄÖ]/g, '').slice(0, 1);
+            ristikkopalaute.textContent = '';
+            const indeksi = valittuSana.indexOf(ruutu);
+            if (kentta.value && indeksi >= 0) {
+              valittuSana[indeksi + 1]?.kentta.focus();
+            }
+          });
+        }
+
+        const ruutu = ruudut.get(avain);
+        if (kohta === 0) {
+          const merkinta = document.createElement('span');
+          merkinta.textContent = numero;
+          ruutu.kentta.parentElement.append(merkinta);
+        }
+        return ruutu;
+      });
+
+      for (const ruutu of sana) {
+        ruutu.sanat.push({ sana, vihjeteksti });
+      }
+
+      const nappi = document.createElement('button');
+      nappi.type = 'button';
+      nappi.textContent = vihjeteksti;
+      nappi.addEventListener('click', () => {
+        valitseSana(sana, vihjeteksti);
+        const ensimmainenTyhja = sana.find(ruutu => !ruutu.kentta.value);
+        (ensimmainenTyhja ?? sana[0]).kentta.focus();
+      });
+      document.querySelector(`#${suunta}`).append(nappi);
+    }
+
+    document.querySelector('#tarkista').addEventListener('click', () => {
+      const kaikkiRuudut = [...ruudut.values()];
+      if (kaikkiRuudut.some(ruutu => !ruutu.kentta.value)) {
+        ristikkopalaute.textContent = 'Ristikossa on vielä tyhjiä ruutuja.';
+      } else if (kaikkiRuudut.some(ruutu => ruutu.kentta.value !== ruutu.kirjain)) {
+        ristikkopalaute.textContent = 'Jokin kirjain kaipaa vielä korjausta.';
+      } else {
+        ristikkopalaute.textContent = 'Ristikko ratkaistu! ❤️';
       }
     });
   </script>
