@@ -35,20 +35,36 @@
 
     <section id="ankkatehtava" hidden>
       <h2 tabindex="-1">Etsi ankka</h2>
-      <p>Etsi joulukylästä pieni keltainen kumiankka. Voit zoomata kuvaa kahdella sormella.</p>
-      <img src="./Etsi%20ankka%20peli%202.png"
+      <p>Etsi joulukylästä pieni keltainen kumiankka ja napauta sitä. Voit zoomata kuvaa kahdella sormella.</p>
+      <img id="joulukuva" src="./Etsi%20ankka%20peli%202.png"
            alt="Jouluinen kylä, johon kumiankka on piilotettu">
+      <p id="palaute" role="status"></p>
     </section>
   </main>
 
   <script>
     const aloitus = document.querySelector('#aloitus');
     const ankkatehtava = document.querySelector('#ankkatehtava');
+    const kuva = document.querySelector('#joulukuva');
+    const palaute = document.querySelector('#palaute');
 
     document.querySelector('#aloita').addEventListener('click', () => {
       aloitus.hidden = true;
       ankkatehtava.hidden = false;
       ankkatehtava.querySelector('h2').focus();
+    });
+
+    kuva.addEventListener('click', (tapahtuma) => {
+      const rajat = kuva.getBoundingClientRect();
+
+      // Napautuksen sijainti prosentteina kuvan vasemmasta ja yläreunasta.
+      const x = 100 * (tapahtuma.clientX - rajat.left) / rajat.width;
+      const y = 100 * (tapahtuma.clientY - rajat.top) / rajat.height;
+
+      if (x >= 43.1 && x <= 46.7 && y >= 92.4 && y <= 94.8) {
+        palaute.textContent = 'Löysit ankan! 🐤';
+        palaute.scrollIntoView({ block: 'nearest' });
+      }
     });
   </script>
 </body>
