@@ -32,9 +32,9 @@
 
     #ruudukko {
       display: grid;
-      grid-template-columns: repeat(13, minmax(0, 1fr));
+      grid-template-columns: repeat(16, minmax(0, 1fr));
       gap: 1px;
-      max-width: 520px;
+      max-width: 580px;
       margin: 18px auto;
     }
 
@@ -43,12 +43,18 @@
       aspect-ratio: 1;
     }
 
+    .ruutu.valilyonti {
+      background: #a7b5ae;
+      border: 1px solid #6f9c82;
+    }
+
     .ruutu span {
       position: absolute;
       top: 0;
       left: 2px;
       color: #173c2c;
-      font-size: 9px;
+      font-size: 8px;
+      line-height: 1;
       pointer-events: none;
     }
 
@@ -56,6 +62,7 @@
       box-sizing: border-box;
       width: 100%;
       height: 100%;
+      min-width: 0;
       padding: 4px 0 0;
       border: 1px solid #6f9c82;
       border-radius: 0;
@@ -117,7 +124,7 @@
 
     <section id="ristikko" hidden>
       <h2 tabindex="-1">Tehtävä 2 – Sanaristikko</h2>
-      <p>Valitse vihje ja kirjoita vastaus ruudukkoon.</p>
+      <p>Valitse vihje ja kirjoita vastaus ruudukkoon. Harmaat ruudut ovat välilyöntejä.</p>
       <p id="valittu-vihje" aria-live="polite"></p>
       <div id="ruudukko"></div>
 
@@ -169,21 +176,27 @@
       ristikko.querySelector('h2').focus();
     });
 
-    // Vihjeen tiedot: numero, suunta, aloitusrivi, aloitussarake, vastaus ja teksti.
+    // Numero, suunta, aloitusrivi, aloitussarake, vastaus ja vihje.
     const vihjeet = [
-      [3, 'vaakaan', 3, 5, 'PAATTI', 'Paikka jossa löysäillään'],
-      [5, 'vaakaan', 7, 6, 'KÄRPÄNEN', 'Lentää ja aiheuttaa vitutusta'],
-      [10, 'vaakaan', 11, 1, 'KISSA', 'Pisletin lempieläin'],
-      [11, 'vaakaan', 11, 7, 'PISLET', 'Savior on'],
-      [12, 'vaakaan', 14, 1, 'SIJOITTAMINEN', 'Nostaa pisletin verenpainetta'],
-      [13, 'vaakaan', 16, 4, 'KAKOLA', 'Paikka turussa, jossa löysäillään'],
-      [1, 'pystyyn', 1, 5, 'TEPSI', 'Syödään viikonloppuisin'],
-      [2, 'pystyyn', 2, 10, 'VIHREÄ', 'Molempien lempiväri'],
-      [4, 'pystyyn', 6, 7, 'LÄMPÖPEITTO', 'Tarvitaan talvisin'],
-      [6, 'pystyyn', 7, 11, 'NUGGET', 'Nora'],
-      [7, 'pystyyn', 9, 9, 'KESÄ', 'Lemppari vuodenaika'],
-      [8, 'pystyyn', 10, 2, 'LIPPIS', 'Pisletin päähine'],
-      [9, 'pystyyn', 10, 5, 'MADEIRA', 'Meidän 3. Treffit']
+      [4, 'vaakaan', 5, 2, 'KISSANPENNUT',
+        'Saviorilla oli näitä ennen 3, rakasti heitä mutta ne vietiin häneltä.'],
+      [5, 'vaakaan', 7, 2, 'JOINT SUFFERING',
+        'Uusi ja outo kärsimystä aiheuttava tapa, jota Savior ja Nora harrastavat välillä aamuisin yhdessä.'],
+      [7, 'vaakaan', 9, 1, 'SIJAISUUDET',
+        'Savior aloitti nämä uutena "side hustlena" kun valmennustyö loppui'],
+      [9, 'vaakaan', 12, 12, 'ARING',
+        'Pislettien keksimä verbi, joka kuvastaa olemista ilman että tekee yhtään mitää.'],
+      [10, 'vaakaan', 13, 1, 'KAUNIS', 'Nora on ______'],
+      [11, 'vaakaan', 16, 4, 'BISTRO ELLI',
+        'Savior kehuu tätä turun parhaaksi lounas paikaksi.'],
+      [1, 'pystyyn', 1, 13, 'MOOTTORIPYÖRÄ',
+        'Ajoneuvo, jolla Savior haki Noran ekoilla treffeillä'],
+      [2, 'pystyyn', 1, 16, 'HESBURGER', 'Saviorin eka työpaikka'],
+      [3, 'pystyyn', 3, 5, 'DYSON IMURI',
+        'Tällä korvattiin semmoinen äänekäs, iso, haiseva kodinkone järvelässä'],
+      [6, 'pystyyn', 7, 8, 'SAUNAMAJURI', 'Saviorin "ammattinimike" Järvelässä'],
+      [8, 'pystyyn', 9, 3, 'JOULU',
+        'Juhlapäivä josta Nora tykkää ja on tehnyt poikkeuksellisen selväksi sen Saviorille.']
     ];
 
     const ruudukko = document.querySelector('#ruudukko');
@@ -197,23 +210,33 @@
       valittuVihje.textContent = vihje;
 
       for (const ruutu of ruudut.values()) {
-        ruutu.kentta.classList.toggle('valittu', sana.includes(ruutu));
+        ruutu.kentta?.classList.toggle('valittu', sana.includes(ruutu));
       }
     }
 
     for (const [numero, suunta, rivi, sarake, vastaus, teksti] of vihjeet) {
       const vihjeteksti = `${numero}. ${teksti}`;
+      const sana = [];
 
-      const sana = Array.from(vastaus, (kirjain, kohta) => {
+      for (const [kohta, kirjain] of Array.from(vastaus).entries()) {
         const y = rivi + (suunta === 'pystyyn' ? kohta : 0);
         const x = sarake + (suunta === 'vaakaan' ? kohta : 0);
         const avain = `${y}:${x}`;
+        let ruutu = ruudut.get(avain);
 
-        if (!ruudut.has(avain)) {
+        if (!ruutu) {
           const kehys = document.createElement('div');
           kehys.className = 'ruutu';
           kehys.style.gridRow = y;
           kehys.style.gridColumn = x;
+          ruudukko.append(kehys);
+
+          if (kirjain === ' ') {
+            kehys.classList.add('valilyonti');
+            kehys.setAttribute('aria-hidden', 'true');
+            ruudut.set(avain, { kirjain });
+            continue;
+          }
 
           const kentta = document.createElement('input');
           kentta.type = 'text';
@@ -222,9 +245,8 @@
           kentta.spellcheck = false;
           kentta.setAttribute('aria-label', `Rivi ${y}, sarake ${x}`);
           kehys.append(kentta);
-          ruudukko.append(kehys);
 
-          const ruutu = { kentta, kirjain, sanat: [] };
+          ruutu = { kentta, kirjain, sanat: [] };
           ruudut.set(avain, ruutu);
 
           kentta.addEventListener('focus', () => {
@@ -247,16 +269,16 @@
           });
         }
 
-        const ruutu = ruudut.get(avain);
-
         if (kohta === 0) {
           const merkinta = document.createElement('span');
           merkinta.textContent = numero;
           ruutu.kentta.parentElement.append(merkinta);
         }
 
-        return ruutu;
-      });
+        if (ruutu.kentta) {
+          sana.push(ruutu);
+        }
+      }
 
       for (const ruutu of sana) {
         ruutu.sanat.push({ sana, vihjeteksti });
@@ -278,14 +300,15 @@
       let tyhjia = 0;
 
       for (const { kentta, kirjain } of ruudut.values()) {
+        if (!kentta) continue;
+
+        kentta.removeAttribute('aria-invalid');
+
         if (kentta.value === '') {
           tyhjia++;
-          kentta.removeAttribute('aria-invalid');
         } else if (kentta.value !== kirjain) {
           vaaria++;
           kentta.setAttribute('aria-invalid', 'true');
-        } else {
-          kentta.removeAttribute('aria-invalid');
         }
       }
 
