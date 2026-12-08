@@ -9,7 +9,10 @@
       max-width: 720px;
       margin: 0 auto;
       padding: 24px 16px;
-      background: #10251e;
+      min-height: 100vh;
+      box-sizing: border-box;
+      background: radial-gradient(ellipse at top, #214f40, #10251e 75%);
+      color-scheme: dark;
       color: #fff7e6;
       font-family: system-ui, sans-serif;
     }
@@ -44,6 +47,7 @@
     }
 
     .ruutu.valilyonti {
+      box-sizing: border-box;
       background: #a7b5ae;
       border: 1px solid #6f9c82;
     }
@@ -103,13 +107,53 @@
       color: inherit;
       text-align: left;
     }
+
+    main::before {
+      content: '';
+      display: block;
+      height: 12px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      background: repeating-linear-gradient(110deg, #a3263d 0 14px, #fff7e6 14px 28px);
+    }
+
+    main > section {
+      padding: clamp(12px, 3vw, 24px);
+      border: 1px solid #c9a35e;
+      border-radius: 18px;
+      background: #132d25;
+    }
+
+    h1, h2 { color: #ffdf91; }
+    #joulukuva { border-radius: 10px; }
+    .lukon-numero { color: #ffdf91; font-weight: 700; }
+    #tikut { max-width: 190px; margin: 20px auto; }
+
+    #tikut span {
+      display: block;
+      aspect-ratio: 1;
+      background:
+        repeating-linear-gradient(to right, #ffdf91 0 2px, transparent 2px calc(100% / 3)),
+        repeating-linear-gradient(to bottom, #ffdf91 0 2px, transparent 2px calc(100% / 3));
+      border-right: 2px solid #ffdf91;
+      border-bottom: 2px solid #ffdf91;
+      box-sizing: border-box;
+    }
+
+    #neliovastaus {
+      box-sizing: border-box;
+      width: 7em;
+      padding: 8px;
+      margin: 8px 0;
+      font: inherit;
+    }
   </style>
 </head>
 <body>
   <main>
     <section id="aloitus">
       <h1>Nugget’s Christmas Game</h1>
-      <p>Sinua odottaa kolme tehtävää. Ratkaise ne järjestyksessä ja katso, mitä lopussa paljastuu.</p>
+      <p>Sinua odottaa kolme tehtävää. Jokaisesta saat yhden numeron. Pidä numerot tehtävien järjestyksessä, niin saat joululahjasi lukon auki.</p>
       <button id="aloita" type="button">Aloita peli</button>
     </section>
 
@@ -119,6 +163,7 @@
       <img id="joulukuva" src="./Etsi%20ankka%20peli%202.png"
            alt="Jouluinen kylä, johon kumiankka on piilotettu">
       <p id="palaute" role="status"></p>
+      <p class="lukon-numero" id="numero-1" hidden></p>
       <button id="avaa-ristikko" type="button" hidden>Seuraava tehtävä</button>
     </section>
 
@@ -141,10 +186,36 @@
 
       <button id="tarkista" type="button">Tarkista ristikko</button>
       <p id="ristikkopalaute" role="status"></p>
+      <p class="lukon-numero" id="numero-2" hidden></p>
+      <button id="avaa-neliot" type="button" hidden>Seuraava tehtävä</button>
+    </section>
+
+    <section id="neliot" hidden>
+      <h2 tabindex="-1">Tehtävä 3 – Neliöt</h2>
+      <p>Rakenna kuvan mukainen 3 × 3 -ruudukko 24 tulitikusta. Käytä jokaiseen pieneen sivuun yhtä tikkua.</p>
+      <div id="tikut" role="img" aria-label="Ruudukko, jossa on kolme riviä ja kolme saraketta pieniä neliöitä"><span></span></div>
+      <form id="neliolomake">
+        <label for="neliovastaus">Montako neliötä valmiissa ruudukossa on yhteensä?</label>
+        <p>Vihje: neliöitä on enemmän kuin 9.</p>
+        <input id="neliovastaus" type="text" inputmode="numeric" pattern="[0-9]+" required>
+        <button type="submit">Tarkista vastaus</button>
+      </form>
+      <p id="neliopalaute" role="status"></p>
+      <p class="lukon-numero" id="numero-3" hidden></p>
+      <p class="lukon-numero" id="lukon-koodi" hidden></p>
     </section>
   </main>
 
   <script>
+    const lukonNumerot = [4, 7, 2];
+    const avaaNeliot = document.querySelector('#avaa-neliot');
+
+    function naytaNumero(tehtava) {
+      const palkinto = document.querySelector('#numero-' + tehtava);
+      palkinto.textContent = 'Lukon numero ' + tehtava + ': ' + lukonNumerot[tehtava - 1];
+      palkinto.hidden = false;
+    }
+
     const aloitus = document.querySelector('#aloitus');
     const ankkatehtava = document.querySelector('#ankkatehtava');
     const kuva = document.querySelector('#joulukuva');
@@ -165,6 +236,7 @@
 
       if (x >= 43.1 && x <= 46.7 && y >= 92.4 && y <= 94.8) {
         palaute.textContent = 'WOOOOWneeeSS AMAAZIINNG THIs NUGGET found the DUCK! ❤️❤️❤️';
+        naytaNumero(1);
         avaaRistikko.hidden = false;
         avaaRistikko.scrollIntoView({ block: 'nearest' });
       }
@@ -261,6 +333,8 @@
             kentta.removeAttribute('aria-invalid');
             kentta.value = kentta.value.toUpperCase().replace(/[^A-ZÅÄÖ]/g, '').slice(0, 1);
             ristikkopalaute.textContent = '';
+            document.querySelector('#numero-2').hidden = true;
+            avaaNeliot.hidden = true;
 
             const indeksi = valittuSana.indexOf(ruutu);
             if (kentta.value && indeksi >= 0) {
@@ -318,7 +392,36 @@
         ristikkopalaute.textContent = 'Täytä vielä tyhjät ruudut.';
       } else {
         ristikkopalaute.textContent = 'Ristikko ratkaistu! ❤️';
+        naytaNumero(2);
+        avaaNeliot.hidden = false;
       }
+    });
+
+    avaaNeliot.addEventListener('click', () => {
+      ristikko.hidden = true;
+      const neliot = document.querySelector('#neliot');
+      neliot.hidden = false;
+      neliot.querySelector('h2').focus();
+    });
+
+    document.querySelector('#neliolomake').addEventListener('submit', (tapahtuma) => {
+      tapahtuma.preventDefault();
+      const vastaus = document.querySelector('#neliovastaus');
+      const palaute = document.querySelector('#neliopalaute');
+
+      if (Number(vastaus.value) !== 14) {
+        palaute.textContent = 'Kokeile vielä. Laske myös useamman pikkuruudun kokoiset neliöt.';
+        return;
+      }
+
+      palaute.textContent = 'Oikein! Kaikki kolme tehtävää suoritettu. 🎄';
+      naytaNumero(3);
+      const koodi = document.querySelector('#lukon-koodi');
+      koodi.textContent = 'Avaa lahjan lukko koodilla ' + lukonNumerot.join('') + '. Hyvää joulua, Nugget! ❤️';
+      koodi.hidden = false;
+      vastaus.disabled = true;
+      tapahtuma.currentTarget.querySelector('button').disabled = true;
+      koodi.scrollIntoView({ block: 'nearest' });
     });
   </script>
 </body>
